@@ -84,22 +84,7 @@
   .sync { width:7px; height:7px; border-radius:50%; background:#C9A227; transition:background .3s; box-shadow:0 0 6px currentColor; }
   .sync.ok { background:#5FBE7A; }
 
-  .viewer { display:flex; align-items:center; gap:8px; margin-bottom:11px; }
-  .vlab { font-size:12px; color:var(--ink-soft); font-weight:600; }
-  .vbtn { padding:7px 16px; border-radius:14px; border:1.5px solid transparent; background:var(--glass); color:var(--ink-soft);
-    font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); transition:all .25s; }
-  .vbtn.on { background:var(--glass-strong); color:var(--ink); border-color:var(--u-color); }
-  .palettes { display:flex; gap:9px; overflow-x:auto; padding:2px; margin:0 0 8px; }
-  .palettes::-webkit-scrollbar { display:none; }
-  .pal-btn { flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:9px 12px 9px 10px; cursor:pointer;
-    border-radius:16px; font-family:inherit; font-size:12.5px; font-weight:600; color:var(--ink-soft);
-    background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border:1.5px solid transparent; transition:all .25s; white-space:nowrap; }
-  .pal-btn .sw { width:24px; height:15px; border-radius:6px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.35); }
-  .pal-btn .owner { font-size:9.5px; padding:2px 6px; border-radius:7px; background:var(--chip-bg); color:var(--ink-soft); }
-  .pal-btn.on { color:var(--ink); border-color:var(--u-color); background:var(--glass-strong); }
-  .theme-cap { font-size:11.5px; color:var(--ink-soft); margin:2px 4px 18px; line-height:1.5; }
-
-  .hero { padding:30px 26px 30px; text-align:center; margin-bottom:16px; overflow:hidden; }
+  .hero { padding:30px 26px 30px; text-align:center; margin-bottom:16px; margin-top:4px; overflow:hidden; }
   .emblem { display:flex; justify-content:center; margin-bottom:8px; }
   .emblem:empty { display:none; }
   .emblem svg, .pin-emblem svg { filter:drop-shadow(0 4px 10px rgba(0,0,0,.28)); }
@@ -131,10 +116,13 @@
   .entry .mid { flex:1; min-width:0; }
   .entry .note { font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .entry .meta { font-size:12px; color:var(--ink-soft); margin-top:3px; display:flex; align-items:center; gap:7px; }
-  .entry .tag { padding:2px 9px; border-radius:9px; font-size:10.5px; font-weight:600; background:var(--chip-bg); color:var(--ink-soft); }
+  .entry .tag { padding:2px 9px; border-radius:9px; font-size:10.5px; font-weight:600; background:var(--chip-bg); color:var(--ink-soft); flex:0 0 auto; white-space:nowrap; }
   .entry .tag.full { color:var(--u-color); }
   .entry .amt { font-family:var(--num); font-weight:600; font-size:22px; font-variant-numeric:tabular-nums lining-nums; white-space:nowrap; }
   .entry.settle-line { justify-content:center; color:#7FBE86; font-weight:600; font-size:13px; background:rgba(127,190,134,.15); cursor:default; }
+  .entry.memo { border:1px dashed var(--hair); }
+  .entry.memo .amt { color:var(--ink-soft); font-size:19px; }
+  .entry .tag.note { color:var(--t-color); }
 
   .dock { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; justify-content:center; padding:14px 18px calc(20px + env(safe-area-inset-bottom)); pointer-events:none; }
   .dock-inner { display:flex; align-items:center; gap:12px; width:100%; max-width:424px; pointer-events:auto; }
@@ -147,6 +135,7 @@
     background:var(--glass-strong); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
     border:1px solid var(--hair); box-shadow:var(--shadow); transition:transform .18s cubic-bezier(.2,.9,.3,1.4); }
   .btn-settle:active { transform:scale(.9); }
+  .btn-settle[hidden] { display:none; }
 
   .scrim { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,0); backdrop-filter:blur(0); -webkit-backdrop-filter:blur(0);
     transition:background .35s, backdrop-filter .35s; pointer-events:none; }
@@ -184,10 +173,53 @@
   .save:active { transform:scale(.97); }
   .save[disabled] { opacity:.42; box-shadow:none; }
 
-  .toast { position:fixed; left:50%; bottom:96px; transform:transl(-50%,20px); translate:-50% 0; z-index:60; padding:12px 20px; border-radius:16px;
+  .toast { position:fixed; left:50%; bottom:96px; transform:translateY(16px) scale(.96); translate:-50% 0; z-index:60; padding:12px 20px; border-radius:16px;
     background:rgba(20,18,22,.9); color:#fff; font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .3s, transform .3s;
     -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:0 8px 24px rgba(0,0,0,.4); max-width:80%; text-align:center; }
-  .toast.show { opacity:1; }
+  .toast.show { opacity:1; transform:none; }
+
+  /* ===== 流動玻璃・互動特效 ===== */
+  /* 1) 3D 傾斜：卡片會隨手指位置翻動 */
+  .tilt { transform:perspective(900px); transition:transform .6s cubic-bezier(.2,.9,.3,1.3); will-change:transform; }
+  .tilt.live { transition:transform .12s ease-out; }
+
+  /* 2) 點擊水波紋 */
+  .fab,.btn-settle,.save,.seg button,.pin-key,.entry,.stat,.datepill { position:relative; overflow:hidden; }
+  .rp { position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,255,255,.8), rgba(255,255,255,.2) 52%, rgba(255,255,255,0) 72%);
+    animation:rp .62s cubic-bezier(.2,.8,.3,1) forwards; }
+  @keyframes rp { from{transform:scale(.3); opacity:.95} to{transform:scale(var(--rs,26)); opacity:0} }
+
+  /* 3) 主卡片：內部流動色團 + 會晃動的液態邊框 + 定時掃光 */
+  .hero .goo, .hero .liq, .hero .sheen { position:absolute; pointer-events:none; }
+  .hero .goo { width:160%; height:170%; left:-30%; top:-45%; opacity:.4; filter:blur(34px);
+    background:radial-gradient(circle at 32% 34%, var(--u-color), transparent 58%),
+               radial-gradient(circle at 70% 66%, var(--t-color), transparent 56%);
+    animation:goo 15s ease-in-out infinite; }
+  @keyframes goo { 0%,100%{transform:translate(-4%,0) scale(1)} 50%{transform:translate(9%,7%) scale(1.18)} }
+  .hero .liq { inset:5px; width:auto; height:auto; opacity:.55; }
+  .hero .liq rect { stroke:var(--u-color); }
+  .hero .sheen { inset:0; border-radius:inherit; overflow:hidden; }
+  .hero .sheen i { position:absolute; inset:-30% -60%; display:block;
+    background:linear-gradient(115deg, transparent 40%, rgba(255,255,255,.3) 50%, transparent 60%);
+    animation:sweep 11s ease-in-out infinite; }
+  @keyframes sweep { 0%{transform:translateX(-120%)} 14%{transform:translateX(120%)} 100%{transform:translateX(120%)} }
+  .hero .emblem, .hero .who, .hero .amount, .hero .sub { position:relative; z-index:1; }
+  .hero .amount { transition:transform .5s cubic-bezier(.2,1.4,.4,1); }
+  .hero.bump .amount { transform:scale(1.07); }
+
+  /* 4) 噴發粒子 */
+  #burst { position:fixed; inset:0; z-index:70; pointer-events:none; overflow:hidden; }
+  #burst i { position:absolute; font-style:normal; line-height:1; font-size:var(--s,18px);
+    animation:bst var(--d,900ms) cubic-bezier(.12,.7,.3,1) forwards; }
+  @keyframes bst { from{transform:translate(0,0) scale(.3) rotate(0deg); opacity:1}
+                   to{transform:translate(var(--tx),var(--ty)) scale(var(--sc,1.2)) rotate(var(--rot,180deg)); opacity:0} }
+
+  /* 5) PIN：解鎖時整片玻璃化開 */
+  .pin-gate { transition:opacity .5s ease, transform .6s cubic-bezier(.2,.9,.3,1.2), filter .5s ease; }
+  .pin-gate.hide { transform:scale(1.07); filter:blur(16px); }
+  .pin-dots span { transition:transform .35s cubic-bezier(.2,1.6,.4,1), background .2s, border-color .2s; }
+  .pin-dots span.on { transform:scale(1.28); box-shadow:0 0 14px var(--u-color); }
 
   .rise { opacity:0; transform:translateY(22px); animation:rise .7s cubic-bezier(.16,1,.3,1) forwards; }
   @keyframes rise { to { opacity:1; transform:none; } }
@@ -195,10 +227,12 @@
   @keyframes pop { 0%{opacity:0; transform:scale(.8) translateY(10px)} 100%{opacity:1; transform:none} }
 
   @media (prefers-reduced-motion: reduce) {
-    .blob,#fx .sp,.emblem svg,.pin-emblem svg { animation:none !important; }
+    .blob,#fx .sp,.emblem svg,.pin-emblem svg,.hero .goo,.hero .sheen i { animation:none !important; }
     #fx .sp { opacity:.6 !important; }
     .rise,.pop { animation:none !important; opacity:1 !important; transform:none !important; }
     .fab,.btn-settle,.sheet,.scrim,.save,.seg button { transition:none !important; }
+    .hero .liq,.hero .sheen,#burst { display:none !important; }
+    .tilt { transform:none !important; transition:none !important; }
   }
 </style>
 </head>
@@ -216,7 +250,7 @@
   <div class="pin-card glass">
     <div class="pin-emblem" id="pinEmblem"></div>
     <h2>共用記帳小本本</h2>
-    <p id="pinMsg">輸入通關密碼</p>
+    <p id="pinMsg">輸入「對方的生日」4 碼</p>
     <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
     <div class="pin-pad" id="pinPad"></div>
   </div>
@@ -228,17 +262,21 @@
     <div class="datepill glass"><span class="sync" id="syncDot"></span><span id="today">—</span></div>
   </div>
 
-  <div class="rise" style="animation-delay:.05s">
-    <div class="viewer" id="viewer">
-      <span class="vlab">誰在看</span>
-      <button class="vbtn" data-who="宇群" type="button">宇群</button>
-      <button class="vbtn" data-who="廷璇" type="button">廷璇</button>
-    </div>
-    <div class="palettes" id="palettes"></div>
-    <div class="theme-cap" id="themeCap"></div>
-  </div>
-
-  <div class="hero glass rise" id="hero" style="animation-delay:.1s">
+  <div class="hero glass rise tilt" id="hero" style="animation-delay:.1s">
+    <div class="goo"></div>
+    <svg class="liq" viewBox="0 0 340 220" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <filter id="liqf" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.013 0.021" numOctaves="2" seed="7" result="n">
+            <animate attributeName="baseFrequency" dur="17s" repeatCount="indefinite"
+              values="0.013 0.021;0.024 0.012;0.013 0.021"/>
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+      <rect x="4" y="4" width="332" height="212" rx="26" fill="none" stroke-width="1.6" filter="url(#liqf)"/>
+    </svg>
+    <div class="sheen"><i></i></div>
     <div class="emblem" id="emblem"></div>
     <div class="who" id="heroWho">載入中…</div>
     <div class="amount"><span class="cur">NT$</span><span id="heroAmt">0</span></div>
@@ -246,10 +284,10 @@
   </div>
 
   <div class="stats">
-    <div class="stat glass rise" style="animation-delay:.18s">
+    <div class="stat glass rise tilt" style="animation-delay:.18s">
       <div class="av u">宇</div><div class="lbl">宇群 本期付出</div><div class="val" id="uPaid">—</div>
     </div>
-    <div class="stat glass rise" style="animation-delay:.24s">
+    <div class="stat glass rise tilt" style="animation-delay:.24s">
       <div class="av t">廷</div><div class="lbl">廷璇 本期付出</div><div class="val" id="tPaid">—</div>
     </div>
   </div>
@@ -261,6 +299,7 @@
 <div class="dock">
   <div class="dock-inner">
     <button class="fab" id="openBtn"><span class="plus">＋</span>記一筆</button>
+    <button class="btn-settle" id="rentBtn" title="房租給過你" hidden>🏠</button>
     <button class="btn-settle" id="settleBtn" title="結清">🤝</button>
   </div>
 </div>
@@ -294,14 +333,20 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div id="burst"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ================= 設定 ================= */
 var SUPABASE_URL = "https://wanpsjdnvkqaddzqyqyc.supabase.co";
 var SUPABASE_KEY = "sb_publishable_AU9HPghbL2BlLRsxzzPskA_IadwWMWl";
-var APP_PIN = "1207";
 var U = "宇群", T = "廷璇";
+/* 通關密碼＝「對方的生日」，同時用來判斷是誰在看 */
+var PIN_MAP = { "0918": U, "1112": T };
+/* 房租備忘：固定金額、只做記錄，不影響互欠金額 */
+var RENT_AMOUNT = 5000;
+var RENT_NOTE = "🏠 房租給過你";
+var MEMO_PREFIX = "🏠 房租";
 
 var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 var sb = null;
@@ -317,6 +362,114 @@ var toastTimer=null;
 function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show"); },2600); }
 
+/* ================= 互動特效：流動玻璃 ================= */
+var FX = (function(){
+  var live = !reduce;                 // 系統開了「減少動態」就整組關掉
+  var chars = ["✨","💫","♡"];         // 噴發粒子（由主題決定）
+  var RIPPLE = ".fab,.btn-settle,.save,.seg button,.pin-key,.entry,.stat,.datepill";
+  var held=null, touching=false, tiltLock=0;
+
+  function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+
+  /* --- 3D 傾斜：卡片跟著手指／滑鼠翻動 --- */
+  function lean(x,y,el){
+    var card = el && el.closest ? el.closest(".tilt") : null;
+    if(held && held!==card) flat(held);
+    held = card; if(!card) return;
+    var r = card.getBoundingClientRect();
+    var dx=(x-r.left)/r.width-.5, dy=(y-r.top)/r.height-.5;
+    card.classList.add("live");
+    card.style.transform="perspective(900px) rotateX("+(-dy*7).toFixed(2)+"deg) rotateY("+(dx*9).toFixed(2)+"deg) translateZ(8px)";
+    tiltLock = 1;
+  }
+  function flat(card){ card.classList.remove("live"); card.style.transform=""; tiltLock=0; }
+
+  var raf=0, last=null;
+  function onMove(ev){
+    if(!live) return;
+    last=ev; if(raf) return;
+    raf=requestAnimationFrame(function(){ raf=0;
+      if(last) lean(last.clientX,last.clientY,last.target);
+      aimBlobs((last.clientX/innerWidth-.5), (last.clientY/innerHeight-.5));
+    });
+  }
+  addEventListener("pointermove",onMove,{passive:true});
+  addEventListener("pointerdown",function(ev){
+    touching=true;
+    if(!live) return;
+    lean(ev.clientX,ev.clientY,ev.target);
+    var host = ev.target.closest && ev.target.closest(RIPPLE);
+    if(!host) return;
+    buzz(8);
+    var r=host.getBoundingClientRect(), s=document.createElement("span");
+    s.className="rp"; s.style.left=(ev.clientX-r.left)+"px"; s.style.top=(ev.clientY-r.top)+"px";
+    s.style.setProperty("--rs", Math.ceil(Math.max(r.width,r.height)/10)+6);
+    s.addEventListener("animationend",function(){ s.remove(); });
+    host.appendChild(s);
+  },{passive:true});
+  addEventListener("pointerup",function(){ touching=false; if(held) flat(held); },{passive:true});
+  addEventListener("pointercancel",function(){ touching=false; if(held) flat(held); },{passive:true});
+  addEventListener("pointerleave",function(){ if(held) flat(held); },{passive:true});
+
+  /* --- 背景光團：跟著指標、捲動、手機傾斜漂移 --- */
+  var blobs=document.querySelectorAll(".blob"), bx=0, by=0, sy=0, braf=0;
+  function paintBlobs(){ braf=0;
+    for(var i=0;i<blobs.length;i++){ var k=(i+1)*14;
+      blobs[i].style.translate=(bx*k).toFixed(1)+"px "+(by*k + sy*(i%2?0.07:-0.05)).toFixed(1)+"px"; }
+  }
+  function aimBlobs(x,y){ bx=x; by=y; if(!braf) braf=requestAnimationFrame(paintBlobs); }
+  addEventListener("scroll",function(){ sy=scrollY; if(!braf) braf=requestAnimationFrame(paintBlobs); },{passive:true});
+
+  /* --- 手機重力感應：沒在碰螢幕時，主卡片與光團隨機身傾斜 --- */
+  addEventListener("deviceorientation",function(e){
+    if(!live || touching || tiltLock || e.gamma==null) return;
+    var gx=Math.max(-1,Math.min(1,e.gamma/40))*.5, gy=Math.max(-1,Math.min(1,((e.beta||45)-45)/40))*.5;
+    aimBlobs(gx,gy);
+    var hero=$("hero"); if(!hero) return;
+    hero.style.transform="perspective(900px) rotateX("+(-gy*8).toFixed(2)+"deg) rotateY("+(gx*10).toFixed(2)+"deg)";
+  },{passive:true});
+
+  /* --- 噴發粒子 --- */
+  function burst(x,y,n,set){
+    if(!live) return;
+    var box=$("burst"), list=set||chars, i, p, a, d;
+    for(i=0;i<(n||16);i++){
+      p=document.createElement("i");
+      a=Math.random()*Math.PI*2; d=45+Math.random()*130;
+      p.textContent=list[(Math.random()*list.length)|0];
+      p.style.left=x+"px"; p.style.top=y+"px";
+      p.style.setProperty("--tx",(Math.cos(a)*d).toFixed(0)+"px");
+      p.style.setProperty("--ty",(Math.sin(a)*d-45).toFixed(0)+"px");
+      p.style.setProperty("--rot",((Math.random()*720-360)|0)+"deg");
+      p.style.setProperty("--sc",(0.8+Math.random()*0.9).toFixed(2));
+      p.style.setProperty("--s",((12+Math.random()*16)|0)+"px");
+      p.style.setProperty("--d",((700+Math.random()*600)|0)+"ms");
+      p.addEventListener("animationend",function(){ this.remove(); });
+      box.appendChild(p);
+    }
+  }
+  function burstAt(el,n,set){
+    if(!el) return; var r=el.getBoundingClientRect();
+    burst(r.left+r.width/2, r.top+r.height/2, n, set);
+  }
+
+  /* 卡片進場動畫跑完就拆掉 class，之後傾斜才不會被蓋掉 */
+  addEventListener("animationend",function(ev){
+    var t=ev.target;
+    if(t.classList && (t.classList.contains("rise")||t.classList.contains("pop"))){
+      t.classList.remove("rise"); t.classList.remove("pop"); t.style.animationDelay="";
+    }
+  },true);
+
+  /* 低階裝置：拿掉最貴的液態邊框濾鏡，其他特效照常 */
+  if(!live || (navigator.hardwareConcurrency||8)<=4){
+    var liq=document.querySelector(".hero .liq"); if(liq) liq.remove();
+  }
+
+  return { burst:burst, burstAt:burstAt, buzz:buzz, live:function(){ return live; },
+           setChars:function(c){ chars=c; } };
+})();
+
 /* ================= PIN ================= */
 (function(){
   var buf="", gate=$("pinGate"), dots=$("pinDots").children, pad=$("pinPad");
@@ -329,20 +482,25 @@ function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"
     pad.appendChild(b);
   });
   function paint(){ for(var i=0;i<4;i++) dots[i].classList.toggle("on", i<buf.length); }
+  function enter(who){
+    try{ localStorage.setItem("ledgerWho", who); }catch(e){}
+    if(window.setViewer) window.setViewer(who);
+    FX.buzz([14,40,14]); FX.burst(innerWidth/2, innerHeight/2, 26);
+    gate.classList.add("hide"); setTimeout(function(){ gate.style.display="none"; },700);
+    startApp();
+  }
   function check(){
     if(buf.length<4) return;
-    if(buf===APP_PIN){
-      try{ localStorage.setItem("ledgerAuthed","1"); }catch(e){}
-      gate.classList.add("hide"); setTimeout(function(){ gate.style.display="none"; },500);
-      startApp();
-    } else {
-      gate.classList.add("err"); $("pinMsg").textContent="密碼不對，再試一次";
+    var who = PIN_MAP[buf];
+    if(who){ enter(who); }
+    else {
+      gate.classList.add("err"); $("pinMsg").textContent="生日不對，再試一次"; FX.buzz([40,60,40]);
       setTimeout(function(){ gate.classList.remove("err"); buf=""; paint(); },450);
     }
   }
-  // 這台裝置若已通過就直接進
-  var ok=false; try{ ok=localStorage.getItem("ledgerAuthed")==="1"; }catch(e){}
-  if(ok){ gate.classList.add("hide"); gate.style.display="none"; startApp(); }
+  // 這台裝置若已通過就直接進（並記得上次是誰）
+  var saved=null; try{ saved=localStorage.getItem("ledgerWho"); }catch(e){}
+  if(saved===U || saved===T){ gate.classList.add("hide"); gate.style.display="none"; startApp(); }
 })();
 
 /* ================= 主程式（PIN 過關後） ================= */
@@ -362,12 +520,19 @@ function startApp(){
   wireSheet();
 }
 
-function net(){ return state.entries.reduce(function(s,e){ var a=Number(e.amount); var v=e.split_type==="full"?a:a/2; return s+(e.payer===U?v:-v); },0); }
-function paidBy(who){ return state.entries.filter(function(e){return e.payer===who;}).reduce(function(s,e){return s+Number(e.amount);},0); }
+/* 房租備忘只是「有交付過」的記錄，不進任何金額計算 */
+function isMemo(e){ return String(e.note||"").indexOf(MEMO_PREFIX)===0; }
+function net(){ return state.entries.reduce(function(s,e){ if(isMemo(e)) return s;
+  var a=Number(e.amount); var v=e.split_type==="full"?a:a/2; return s+(e.payer===U?v:-v); },0); }
+function paidBy(who){ return state.entries.filter(function(e){return e.payer===who && !isMemo(e);}).reduce(function(s,e){return s+Number(e.amount);},0); }
 
-var shownAmt=0;
+var shownAmt=0, bumpTimer=null;
 function animateNumber(to){
   var el=$("heroAmt");
+  if(Math.abs(to-shownAmt)>0.5){            // 金額有變就讓主卡片彈一下
+    var hero=$("hero"); hero.classList.add("bump");
+    clearTimeout(bumpTimer); bumpTimer=setTimeout(function(){ hero.classList.remove("bump"); },420);
+  }
   if(reduce){ el.textContent=fmt(to); shownAmt=to; return; }
   var from=shownAmt, start=null, dur=700;
   function step(ts){ if(!start)start=ts; var p=Math.min((ts-start)/dur,1); var e=1-Math.pow(1-p,3);
@@ -386,11 +551,13 @@ function renderHero(){
 window.refreshHero = renderHero;
 
 function entryRow(e,isNew){
-  var isU=e.payer===U;
-  var el=document.createElement("div"); el.className="entry glass"+(isNew?" pop":"");
+  var isU=e.payer===U, memo=isMemo(e);
+  var el=document.createElement("div"); el.className="entry glass tilt"+(memo?" memo":"")+(isNew?" pop":"");
+  var meta = memo ? (e.payer+' 交給 '+(isU?T:U)+' · '+fmtDate(e.entry_date)+'<span class="tag note">📝 備忘</span>')
+                  : (e.payer+'付 · '+fmtDate(e.entry_date)+
+                     '<span class="tag'+(e.split_type==="full"?' full':'')+'">'+(e.split_type==="full"?"🎁 幫墊":"🤝 平分")+'</span>');
   el.innerHTML='<div class="av '+(isU?'u':'t')+'">'+(isU?'宇':'廷')+'</div>'+
-    '<div class="mid"><div class="note">'+escapeHtml(e.note||"一筆消費")+'</div><div class="meta">'+e.payer+'付 · '+fmtDate(e.entry_date)+
-    '<span class="tag'+(e.split_type==="full"?' full':'')+'">'+(e.split_type==="full"?"🎁 幫墊":"🤝 平分")+'</span></div></div>'+
+    '<div class="mid"><div class="note">'+escapeHtml(e.note||"一筆消費")+'</div><div class="meta">'+meta+'</div></div>'+
     '<div class="amt">$'+fmt(e.amount)+'</div>';
   el.onclick=function(){ delEntry(e); };
   return el;
@@ -436,6 +603,7 @@ async function settle(){
   var res=await sb.from("ledger_entries").update({ cleared_at:new Date().toISOString() }).is("cleared_at",null);
   if(res.error){ toast("結清失敗："+res.error.message); return; }
   shownAmt=0; state.justSettled=true; await load();
+  FX.buzz([12,50,12,50,24]); FX.burstAt($("hero"),34);   // 結清＝大噴發
 }
 
 /* ================= 記帳表單 ================= */
@@ -458,60 +626,76 @@ function wireSheet(){
     saveBtn.disabled=true; saveBtn.textContent="儲存中…";
     var ok=await addEntry(curPayer==="u"?U:T, v, curSplit, note.value.trim()||"一筆消費", dateEl.value||todayISO());
     saveBtn.textContent="加進小本本";
-    if(ok){ closeSheet(); amt.value=""; note.value=""; validate(); }
+    if(ok){ FX.burstAt(saveBtn,18); FX.buzz(18); closeSheet(); amt.value=""; note.value=""; validate(); }
     else { saveBtn.disabled=false; }
   };
   $("settleBtn").onclick=settle;
+  $("rentBtn").onclick=addRent;
+
+  /* 下拉關閉：抓著把手或標題往下拖，玻璃跟著走 */
+  var dragging=false, startY=0, dy=0;
+  sheet.addEventListener("pointerdown",function(ev){
+    if(!ev.target.closest(".grip, h3")) return;
+    dragging=true; startY=ev.clientY; dy=0;
+    sheet.style.transition="none";
+    try{ sheet.setPointerCapture(ev.pointerId); }catch(e){}
+  });
+  sheet.addEventListener("pointermove",function(ev){
+    if(!dragging) return;
+    dy=Math.max(0, ev.clientY-startY);
+    sheet.style.transform="translateY("+(dy>150 ? 150+(dy-150)*.35 : dy)+"px)";   // 超過就有阻力
+  });
+  function endDrag(){
+    if(!dragging) return;
+    dragging=false; sheet.style.transition=""; sheet.style.transform="";
+    if(dy>110){ FX.buzz(10); closeSheet(); }
+  }
+  sheet.addEventListener("pointerup",endDrag);
+  sheet.addEventListener("pointercancel",endDrag);
+}
+
+/* 房租備忘：廷璇專用，一鍵記下「房租 $5,000 已經給過宇群」 */
+async function addRent(){
+  var btn=$("rentBtn");
+  if(btn.disabled) return;
+  if(!confirm("要記下「房租 $"+fmt(RENT_AMOUNT)+" 已經給過"+U+"」嗎？\n（只是備忘，不影響互欠金額）")) return;
+  btn.disabled=true;
+  var ok=await addEntry(T, RENT_AMOUNT, "full", RENT_NOTE, todayISO());
+  btn.disabled=false;
+  if(ok){ FX.burstAt(btn,18,["🏠","💰","✓"]); FX.buzz(18); toast("已記下：房租 $"+fmt(RENT_AMOUNT)+" 給過"+U+" 🏠"); }
 }
 
 /* ================= 主題引擎 ================= */
 (function(){
   var THEMES=[
-    { key:"deathnote", name:"死亡筆記本", emoji:"🖤", owner:"宇群", dark:true,
+    { key:"deathnote", name:"死亡筆記本（宇群）", dark:true,
       bg:"linear-gradient(165deg,#0B0B0D 0%,#141017 55%,#0A0A0C 100%)", blob:["#3A0E16","#211826","#130A11"],
       ink:"#ECECEF", inkSoft:"#8E8A96", glass:"rgba(28,26,32,0.55)", glassStrong:"rgba(42,38,48,0.74)",
       hair:"rgba(255,255,255,0.14)", shadow:"0 14px 40px rgba(0,0,0,0.5)", field:"rgba(255,255,255,0.06)", chip:"rgba(255,255,255,0.09)",
       u:"#D11A2A", u2:"#E8455A", t:"#7C808C", t2:"#A7ABB6", grad:"linear-gradient(135deg,#E01E2B,#6E0F16)",
       num:'"Cormorant Garamond", Georgia, serif',
-      cap:"暗黑哥德・血紅襯線數字。宇群的預設主題。", owe:"此本既記其名，債，必償。", even:"此頁潔白，兩不相欠。",
+      owe:"此本既記其名，債，必償。", even:"此頁潔白，兩不相欠。", bits:["🍎","✦","†","🖤","·"],
       emblem:'<svg viewBox="0 0 64 64" width="50" height="50" aria-hidden="true">'+
         '<path d="M32 23 C40 11,57 17,50 35 C47 46,40 55,32 55 C24 55,17 46,14 35 C7 17,24 11,32 23 Z" fill="var(--u-color)"/>'+
         '<ellipse cx="24" cy="31" rx="4.5" ry="7.5" fill="#ffffff" opacity=".22"/>'+
         '<rect x="30.5" y="12" width="3" height="12" rx="1.5" fill="#26262b"/>'+
         '<path d="M33.5 21 C36.5 13,43.5 11,48.5 13 C45.5 19.5,39.5 22.5,33.5 21 Z" fill="#26262b"/></svg>' },
 
-    { key:"doremi", name:"小魔女DoReMi", emoji:"🔮", owner:"廷璇", dark:false, sparkle:true,
+    { key:"doremi", name:"小魔女DoReMi（廷璇）", dark:false, sparkle:true,
       bg:"linear-gradient(165deg,#FFD9EC 0%,#EAD7FF 50%,#FFE3D8 100%)", blob:["#FF9ED2","#C6A0FF","#9FE6FF"],
       ink:"#5A2E63", inkSoft:"#A277AC", glass:"rgba(255,255,255,0.5)", glassStrong:"rgba(255,255,255,0.74)",
       hair:"rgba(255,255,255,0.8)", shadow:"0 12px 34px rgba(210,120,180,0.24)", field:"rgba(255,255,255,0.55)", chip:"rgba(255,255,255,0.62)",
       u:"#9B7BE6", u2:"#BCA3F2", t:"#FF5FA2", t2:"#FF97C2", grad:"linear-gradient(135deg,#9B7BE6,#FF5FA2)",
       num:'-apple-system,"SF Pro Rounded","Hiragino Maru Gothic ProN","PingFang TC",system-ui,sans-serif',
-      cap:"魔法少女・粉紫閃亮圓體。廷璇的預設主題。", owe:"咒語生效～欠的錢要還喔 ♡", even:"魔法平衡！兩人扯平囉 ✨",
+      owe:"咒語生效～欠的錢要還喔 ♡", even:"魔法平衡！兩人扯平囉 ✨", bits:["✨","💫","🌟","♡","🔮","⭐"],
       emblem:'<svg viewBox="0 0 64 64" width="50" height="50" aria-hidden="true">'+
         '<rect x="33" y="30" width="6" height="26" rx="3" transform="rotate(38 36 43)" fill="var(--u-color)"/>'+
         '<path d="M26 10 l3.8 7.7 8.5 1.2 -6.2 6 1.5 8.5 -7.6-4 -7.6 4 1.5-8.5 -6.2-6 8.5-1.2 z" fill="var(--t-color)" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>'+
         '<path d="M47 21 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4 z" fill="var(--t-color-2)"/>'+
-        '<circle cx="45" cy="41" r="2" fill="var(--u-color-2)"/></svg>' },
-
-    { key:"milk", name:"奶霧", emoji:"🤍", owner:null, dark:false,
-      bg:"linear-gradient(165deg,#F2ECF0 0%,#ECE6F1 50%,#F1EAEF 100%)", blob:["#E6C9DD","#D8CBEC","#EAD6E2"],
-      ink:"#544441", inkSoft:"#9E8B85", glass:"rgba(255,255,255,0.5)", glassStrong:"rgba(255,255,255,0.7)",
-      hair:"rgba(255,255,255,0.72)", shadow:"0 12px 36px rgba(150,110,100,0.16)", field:"rgba(255,255,255,0.5)", chip:"rgba(255,255,255,0.6)",
-      u:"#C489B4", u2:"#DBB0CF", t:"#9A8FD6", t2:"#BEB2E7", grad:"linear-gradient(135deg,#C489B4,#9A8FD6)",
-      num:'"Cormorant Garamond", Georgia, serif',
-      cap:"淡雅中性・玫瑰丁香，最耐看。", owe:"記得早點還喔 💸", even:"互不相欠，繼續加油", emblem:"" },
-
-    { key:"lavender", name:"薰衣草霧", emoji:"💜", owner:null, dark:false,
-      bg:"linear-gradient(165deg,#EEEBF3 0%,#E9E7F1 50%,#EEECF4 100%)", blob:["#D6CBEC","#CBD6EE","#E0D6EC"],
-      ink:"#453A57", inkSoft:"#8B82A0", glass:"rgba(255,255,255,0.5)", glassStrong:"rgba(255,255,255,0.7)",
-      hair:"rgba(255,255,255,0.75)", shadow:"0 12px 36px rgba(120,110,150,0.16)", field:"rgba(255,255,255,0.5)", chip:"rgba(255,255,255,0.6)",
-      u:"#A896D6", u2:"#C3B6E7", t:"#8AA6DE", t2:"#B0C4E9", grad:"linear-gradient(135deg,#A896D6,#8AA6DE)",
-      num:'"Cormorant Garamond", Georgia, serif',
-      cap:"冷調安靜・藍紫同系。", owe:"記得早點還喔 💸", even:"互不相欠，繼續加油", emblem:"" }
+        '<circle cx="45" cy="41" r="2" fill="var(--u-color-2)"/></svg>' }
   ];
   var DEF={ "宇群":"deathnote", "廷璇":"doremi" };
   function byKey(k){ for(var i=0;i<THEMES.length;i++) if(THEMES[i].key===k) return THEMES[i]; return THEMES[0]; }
-  function save(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   function load2(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 
   function buildSparkles(on){
@@ -537,36 +721,23 @@ function wireSheet(){
     root.setProperty("--bg-grad",th.bg); root.setProperty("--num",th.num);
     root.setProperty("--blob1",th.blob[0]); root.setProperty("--blob2",th.blob[1]); root.setProperty("--blob3",th.blob[2]);
     $("vig").style.opacity = th.dark?1:0;
-    $("themeCap").textContent = th.cap;
     $("emblem").innerHTML = th.emblem || "";
     $("pinEmblem").innerHTML = th.emblem || "";
     var meta=document.querySelector('meta[name=theme-color]'); if(meta) meta.setAttribute("content", th.dark?"#0B0B0D":"#F3E9EE");
     window.TSUB = {owe:th.owe, even:th.even};
+    FX.setChars(th.bits);
     buildSparkles(th.sparkle);
-    var btns=document.querySelectorAll(".pal-btn");
-    for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on", btns[i].dataset.key===th.key);
     if(window.refreshHero) window.refreshHero();
-    save("ledgerTheme", th.key);
   }
 
-  var box=$("palettes");
-  THEMES.forEach(function(th){
-    var b=document.createElement("button"); b.className="pal-btn"; b.type="button"; b.dataset.key=th.key;
-    b.innerHTML='<span class="sw" style="background:linear-gradient(135deg,'+th.u+','+th.t+')"></span>'+th.emoji+' '+th.name+
-      (th.owner?'<span class="owner">'+th.owner+'預設</span>':'');
-    b.onclick=function(){ apply(th); };
-    box.appendChild(b);
-  });
-  var vb=document.querySelectorAll(".vbtn");
-  [].forEach.call(vb,function(btn){
-    btn.onclick=function(){ [].forEach.call(vb,function(x){x.classList.remove("on");}); btn.classList.add("on");
-      save("ledgerViewer", btn.dataset.who); apply(byKey(DEF[btn.dataset.who])); };
-  });
+  /* 只有廷璇看得到「房租給過你」按鈕 */
+  function roleUI(who){ var r=$("rentBtn"); if(r) r.hidden = (who!=="廷璇"); }
 
-  var savedViewer = load2("ledgerViewer") || "宇群";
-  var savedTheme  = load2("ledgerTheme");
-  [].forEach.call(vb,function(x){ x.classList.toggle("on", x.dataset.who===savedViewer); });
-  apply(byKey(savedTheme || DEF[savedViewer]));
+  /* 身分由 PIN（對方的生日）決定，主題跟著身分走 */
+  function setViewer(who){ roleUI(who); apply(byKey(DEF[who])); }
+  window.setViewer = setViewer;
+
+  setViewer(load2("ledgerWho")===T ? T : U);
 })();
 </script>
 </body>
